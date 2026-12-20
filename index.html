@@ -1,0 +1,2915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CourtVision Lineup &amp; Rotation Manager</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0b1220;
+      --surface-hover: #273549;
+      --border: #334155;
+      --border-strong: #475569;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --accent-soft: rgba(249, 115, 22, 0.16);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.16);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.18);
+      --pg-bg: rgba(56, 189, 248, 0.18);
+      --pg-text: #7dd3fc;
+      --pg-border: rgba(56, 189, 248, 0.45);
+      --wing-bg: rgba(168, 85, 247, 0.18);
+      --wing-text: #d8b4fe;
+      --wing-border: rgba(168, 85, 247, 0.45);
+      --post-bg: rgba(249, 115, 22, 0.18);
+      --post-text: #fdba74;
+      --post-border: rgba(249, 115, 22, 0.45);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding-bottom: 48px;
+    }
+
+    /* Header & Navigation */
+    .app-header {
+      background: rgba(15, 23, 42, 0.96);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 12px 16px 0;
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), #fb923c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .header-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .stat-pill strong {
+      color: var(--text);
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 1px;
+    }
+
+    .tab-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 10px 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Cards & Toolbars */
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .section-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Form Controls & Buttons */
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.86rem;
+      padding: 8px 10px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      min-height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-hover);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--border-strong);
+      background: #334155;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-success {
+      background: var(--success-soft);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      min-height: 30px;
+      border-radius: 8px;
+    }
+
+    /* Notice / Toast */
+    .notice-banner {
+      background: var(--warn-soft);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+    }
+
+    .boot-error-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--danger-soft);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fecaca;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin: 12px auto 0;
+      max-width: 1200px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .boot-error-bar.show {
+      display: flex;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Settings Button & One-Time Install Banner */
+    .settings-gear-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background 0.15s, border-color 0.15s;
+      flex-shrink: 0;
+    }
+
+    .settings-gear-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .install-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(249, 115, 22, 0.45);
+      border-radius: 999px;
+      padding: 5px 10px 5px 14px;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fdba74;
+    }
+
+    .install-banner.show {
+      display: flex;
+    }
+
+    .install-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.75);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 300;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .modal-head h2 {
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-section {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .modal-section-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .modal-tip {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Position Badges */
+    .pos-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      flex-shrink: 0;
+    }
+
+    .pos-PG {
+      background: var(--pg-bg);
+      color: var(--pg-text);
+      border-color: var(--pg-border);
+    }
+
+    .pos-Wing {
+      background: var(--wing-bg);
+      color: var(--wing-text);
+      border-color: var(--wing-border);
+    }
+
+    .pos-Post {
+      background: var(--post-bg);
+      color: var(--post-text);
+      border-color: var(--post-border);
+    }
+
+    /* Add Player Form */
+    .add-player-grid {
+      display: grid;
+      grid-template-columns: 76px 1fr 120px auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    @media (max-width: 640px) {
+      .add-player-grid {
+        grid-template-columns: 76px 1fr;
+      }
+      .add-player-grid select,
+      .add-player-grid .btn-add-full {
+        grid-column: span 1;
+      }
+    }
+
+    /* Roster Grid & Player Cards */
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .player-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.15s, opacity 0.15s;
+    }
+
+    .player-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .player-card.player-out {
+      opacity: 0.52;
+      border-style: dashed;
+    }
+
+    .player-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .jersey-input {
+      width: 54px;
+      text-align: center;
+      font-weight: 800;
+      padding: 6px 4px;
+    }
+
+    .name-input {
+      flex: 1;
+      min-width: 0;
+      font-weight: 700;
+      padding: 6px 8px;
+    }
+
+    .overall-chip {
+      background: var(--accent-soft);
+      border: 1px solid rgba(249, 115, 22, 0.4);
+      color: #fdba74;
+      font-weight: 900;
+      font-size: 0.82rem;
+      padding: 4px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .player-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pos-select {
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .avail-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .avail-toggle-btn.active {
+      background: var(--success-soft);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .avail-toggle-btn.out {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border-color: var(--border-strong);
+    }
+
+    .skills-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
+    }
+
+    .skill-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .skill-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .skill-label-row span:last-child {
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .player-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Shift Matrix Summary Bar */
+    .report-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .report-stat {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .report-stat-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .report-stat-val {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .fairness-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .fairness-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .fairness-pill strong {
+      color: var(--text);
+    }
+
+    /* Shift Cards View */
+    .shift-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+
+    .shift-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .shift-card-head {
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .shift-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .shift-time {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .shift-slots {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .slot-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slot-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .slot-row select {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 8px;
+      font-size: 0.82rem;
+    }
+
+    .shift-report-footer {
+      border-top: 1px solid var(--border);
+      background: rgba(11, 18, 32, 0.65);
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.72rem;
+    }
+
+    .chem-badge {
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .chem-strong {
+      background: var(--success-soft);
+      color: #86efac;
+    }
+
+    .chem-balanced {
+      background: var(--pg-bg);
+      color: var(--pg-text);
+    }
+
+    .chem-warn {
+      background: var(--warn-soft);
+      color: #fde68a;
+    }
+
+    /* Compact Grid View */
+    .matrix-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      min-width: 620px;
+    }
+
+    .matrix-table th,
+    .matrix-table td {
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .matrix-table th {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 0.74rem;
+    }
+
+    .matrix-table td:first-child,
+    .matrix-table th:first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      background: var(--surface);
+      z-index: 2;
+      white-space: nowrap;
+    }
+
+    .matrix-table th:first-child {
+      background: var(--surface-alt);
+    }
+
+    .cell-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .cell-toggle.on {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Live Tracker */
+    .scoreboard-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .sb-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sb-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sb-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .sb-bonus {
+      font-size: 0.68rem;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .sb-bonus.bonus {
+      background: var(--warn-soft);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.55);
+    }
+
+    .sb-bonus.double {
+      background: var(--danger-soft);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.6);
+    }
+
+    .sb-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sb-num {
+      font-size: 1.7rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      min-width: 34px;
+      text-align: center;
+    }
+
+    .timeout-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .to-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 2px solid var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+    }
+
+    .to-dot.used {
+      background: transparent;
+      border-color: var(--border-strong);
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    .clock-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .clock-display {
+      font-size: 2.3rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      color: var(--accent);
+    }
+
+    .live-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .live-columns {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .live-player-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+    }
+
+    .live-player-row.foul-warn {
+      border-color: var(--warn);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .live-player-row.foul-out {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .foul-badge {
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .foul-badge.warn {
+      background: var(--warn-soft);
+      color: #fde68a;
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    .foul-badge.danger {
+      background: var(--danger-soft);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+
+    /* Checklist */
+    .checklist-group-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin: 14px 0 8px;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .checklist-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .checklist-item.done span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* Print Sheet Preview */
+    .print-sheet-wrapper {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .print-header {
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .print-header h2 {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .print-meta {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .assess-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .assess-grid.layout-4x3 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .assess-grid.layout-3x4 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @media (max-width: 780px) {
+      .assess-grid.layout-4x3,
+      .assess-grid.layout-3x4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 500px) {
+      .assess-grid.layout-4x3,
+      .assess-grid.layout-3x4 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .assess-box {
+      border: 1.5px solid #0f172a;
+      border-radius: 6px;
+      padding: 8px;
+      break-inside: avoid;
+    }
+
+    .assess-box-head {
+      border-bottom: 1px solid #94a3b8;
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 900;
+    }
+
+    .assess-skill-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      padding: 2px 0;
+    }
+
+    .rating-circles {
+      display: flex;
+      gap: 4px;
+    }
+
+    .r-circle {
+      width: 16px;
+      height: 16px;
+      border: 1px solid #475569;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .assess-notes-line {
+      margin-top: 8px;
+      border-top: 1px dashed #64748b;
+      padding-top: 3px;
+      font-size: 0.66rem;
+      color: #475569;
+      min-height: 24px;
+    }
+
+    /* Printable Game-Day Rotation Sheet */
+    .rot-print-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 680px) {
+      .rot-print-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .rot-print-card {
+      border: 1.5px solid #0f172a;
+      border-radius: 7px;
+      overflow: hidden;
+      background: #ffffff;
+      color: #0f172a;
+      break-inside: avoid;
+    }
+
+    .rot-print-head {
+      background: #e2e8f0;
+      border-bottom: 1.5px solid #0f172a;
+      padding: 6px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 900;
+    }
+
+    .rot-print-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+
+    .rot-print-table th,
+    .rot-print-table td {
+      border-bottom: 1px solid #cbd5e1;
+      padding: 4px 8px;
+      text-align: left;
+    }
+
+    .rot-print-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .rot-check-box {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 1.5px solid #0f172a;
+      border-radius: 2px;
+      vertical-align: middle;
+    }
+
+    @media print {
+      body {
+        background: #fff !important;
+        padding: 0 !important;
+      }
+      .app-header,
+      .no-print,
+      .toast,
+      .modal-backdrop {
+        display: none !important;
+      }
+      .main-container {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+      .tab-panel {
+        display: none !important;
+      }
+      #tab-print {
+        display: block !important;
+      }
+      .print-sheet-wrapper {
+        box-shadow: none !important;
+        padding: 6px !important;
+      }
+      .assess-grid.layout-4x3 {
+        grid-template-columns: repeat(4, 1fr) !important;
+      }
+      .assess-grid.layout-3x4 {
+        grid-template-columns: repeat(3, 1fr) !important;
+      }
+      .rot-print-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-icon">CV</div>
+          <div>
+            <h1>CourtVision Lineup &amp; Rotation Manager</h1>
+            <p id="headerSubtitle">6th-Grade Girls Basketball &bull; Lineups, Rotations &amp; Sideline Tracker</p>
+          </div>
+        </div>
+        <div class="header-badges" style="align-items:center;">
+          <span class="stat-pill" id="headerRosterStat">Roster: <strong>1</strong></span>
+          <span class="stat-pill" id="headerShiftStat">Shifts: <strong>8 &times; 4m</strong></span>
+          <button type="button" class="settings-gear-btn" id="btnOpenSettings" title="Settings" aria-label="Open Settings">&#9881;&#65039;</button>
+        </div>
+      </div>
+      <div id="installBanner" class="install-banner" role="region" aria-label="Install app">
+        <span>Install CourtVision for quick sideline access</span>
+        <div class="install-banner-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btnBannerInstall">Install</button>
+          <button type="button" class="btn btn-sm" id="btnBannerDismiss" aria-label="Dismiss install prompt">Dismiss</button>
+        </div>
+      </div>
+      <nav class="tab-bar" role="tablist">
+        <button class="tab-btn active" data-tab="roster" type="button">Roster</button>
+        <button class="tab-btn" data-tab="matrix" type="button">Shift Matrix</button>
+        <button class="tab-btn" data-tab="live" type="button">Live Tracker</button>
+        <button class="tab-btn" data-tab="checklist" type="button">Checklist</button>
+        <button class="tab-btn" data-tab="print" type="button">Print Sheet</button>
+      </nav>
+    </div>
+  </header>
+  <div id="bootErrorBar" class="boot-error-bar no-print" role="alert">
+    <span id="bootErrorText">A non-blocking error occurred while rendering.</span>
+    <button type="button" class="btn btn-sm" id="btnDismissBootError">Dismiss</button>
+  </div>
+
+  <main class="main-container">
+    <!-- ROSTER TAB -->
+    <section id="tab-roster" class="tab-panel active">
+      <div class="panel-card">
+        <div class="toolbar">
+          <div>
+            <h2 class="section-title">Add Player</h2>
+            <p class="section-sub">Edit names, jersey numbers, positions, attendance, and skills right on each card.</p>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-sm" id="btnExportJson">Export JSON</button>
+            <button type="button" class="btn btn-sm" id="btnImportJson">Import JSON</button>
+            <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;">
+          </div>
+        </div>
+        <div class="add-player-grid">
+          <input type="text" id="newNumber" placeholder="#" maxlength="3">
+          <input type="text" id="newName" placeholder="Player name">
+          <select id="newPosition">
+            <option value="PG">PG</option>
+            <option value="Wing" selected>Wing</option>
+            <option value="Post">Post</option>
+          </select>
+          <button type="button" class="btn btn-primary btn-add-full" id="btnAddPlayer">+ Add Player</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <span class="section-title">Team Roster</span>
+          <span class="stat-pill" id="rosterAvailSummary">1 / 1 Active</span>
+        </div>
+        <div class="toolbar-group">
+          <label for="sortSelect" class="section-sub">Sort:</label>
+          <select id="sortSelect">
+            <option value="number">Jersey #</option>
+            <option value="name">Name</option>
+            <option value="position">Position</option>
+            <option value="rating">Overall Rating</option>
+          </select>
+          <button type="button" class="btn btn-sm" id="btnSortDir" title="Toggle sort order">&uarr; Asc</button>
+        </div>
+      </div>
+
+      <div id="rosterGrid" class="roster-grid"></div>
+    </section>
+
+    <!-- SHIFT MATRIX TAB -->
+    <section id="tab-matrix" class="tab-panel">
+      <div class="panel-card">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <label class="section-sub" for="philosophySelect">Philosophy:</label>
+            <select id="philosophySelect">
+              <option value="equal">Equal Time (Default)</option>
+              <option value="balanced">Balanced Units (PG / Wing / Post)</option>
+              <option value="starters_close">Starters + Close-Game Finish</option>
+              <option value="platoon">Two-Platoon (Hockey Shifts)</option>
+            </select>
+          </div>
+          <div class="toolbar-group">
+            <label class="section-sub" for="shiftCountInput">Shifts:</label>
+            <input type="number" id="shiftCountInput" min="2" max="16" value="8" style="width:62px;">
+            <label class="section-sub" for="shiftLenInput">Min:</label>
+            <input type="number" id="shiftLenInput" min="1" max="12" value="4" style="width:62px;">
+          </div>
+        </div>
+        <div class="toolbar" style="margin-bottom:0;">
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-primary" id="btnAutoBalance">Auto-Balance Shifts</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btnClearShifts">Clear All</button>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-sm btn-primary" id="btnViewCards">Shift Cards</button>
+            <button type="button" class="btn btn-sm" id="btnViewGrid">Compact Grid</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="matrixNotice"></div>
+      <div id="matrixReportBar" class="panel-card"></div>
+      <div id="matrixContent"></div>
+    </section>
+
+    <!-- LIVE TRACKER TAB -->
+    <section id="tab-live" class="tab-panel">
+      <div class="scoreboard-strip">
+        <div class="sb-card">
+          <div class="sb-top">
+            <span class="sb-label">Team Fouls</span>
+            <span id="teamBonusBadge" class="sb-bonus" style="display:none;"></span>
+          </div>
+          <div class="sb-controls">
+            <button type="button" class="btn btn-sm" id="btnTeamFoulMinus">-</button>
+            <span class="sb-num" id="teamFoulCount">0</span>
+            <button type="button" class="btn btn-sm btn-primary" id="btnTeamFoulPlus">+</button>
+          </div>
+        </div>
+
+        <div class="sb-card">
+          <div class="sb-top">
+            <span class="sb-label">Opponent Fouls</span>
+            <span id="oppBonusBadge" class="sb-bonus" style="display:none;"></span>
+          </div>
+          <div class="sb-controls">
+            <button type="button" class="btn btn-sm" id="btnOppFoulMinus">-</button>
+            <span class="sb-num" id="oppFoulCount">0</span>
+            <button type="button" class="btn btn-sm btn-primary" id="btnOppFoulPlus">+</button>
+          </div>
+        </div>
+
+        <div class="sb-card">
+          <div class="sb-top">
+            <span class="sb-label">Timeouts</span>
+            <button type="button" class="btn btn-sm" id="btnResetTimeouts">Reset</button>
+          </div>
+          <div class="timeout-dots" id="timeoutDots"></div>
+        </div>
+      </div>
+
+      <div class="clock-card">
+        <div>
+          <div class="section-sub" id="liveShiftLabel">Shift 1 of 8 (0:00 &ndash; 4:00)</div>
+          <div class="clock-display" id="liveClockDisplay">04:00</div>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-primary" id="btnClockToggle">Start</button>
+          <button type="button" class="btn" id="btnClockReset">Reset Clock</button>
+          <button type="button" class="btn" id="btnPrevShift">&larr; Prev</button>
+          <button type="button" class="btn" id="btnNextShift">Next &rarr;</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btnResetFouls">Reset Fouls</button>
+        </div>
+      </div>
+
+      <div id="liveNotice"></div>
+
+      <div class="live-columns">
+        <div class="panel-card">
+          <h3 class="section-title" style="margin-bottom:10px;">On Court (5)</h3>
+          <div id="liveOnCourt"></div>
+        </div>
+        <div class="panel-card">
+          <h3 class="section-title" style="margin-bottom:10px;">Bench (Available)</h3>
+          <div id="liveBench"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHECKLIST TAB -->
+    <section id="tab-checklist" class="tab-panel">
+      <div class="panel-card">
+        <div class="toolbar">
+          <div>
+            <h2 class="section-title">Assistant Coach Checklist</h2>
+            <p class="section-sub">Quick pre-game and sideline reminders so nothing slips through the cracks.</p>
+          </div>
+          <button type="button" class="btn btn-sm" id="btnResetChecklist">Uncheck All</button>
+        </div>
+        <div id="checklistContainer"></div>
+      </div>
+    </section>
+
+    <!-- PRINT SHEET TAB -->
+    <section id="tab-print" class="tab-panel">
+      <div class="panel-card no-print">
+        <div class="toolbar" style="margin-bottom:0;">
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-sm btn-primary" id="btnPrintModeAssess">Self-Assessment Sheet</button>
+            <button type="button" class="btn btn-sm" id="btnPrintModeRotation">Game-Day Rotation Sheet</button>
+          </div>
+          <div class="toolbar-group">
+            <select id="printLayoutSelect">
+              <option value="4x3">4 &times; 3 Landscape</option>
+              <option value="3x4">3 &times; 4 Portrait</option>
+            </select>
+            <button type="button" class="btn btn-primary" id="btnPrintNow">Print Sheet</button>
+          </div>
+        </div>
+      </div>
+      <div id="printNotice" class="no-print"></div>
+      <div id="printSheetPreview" class="print-sheet-wrapper"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="settingsModalTitle">&#9881;&#65039; Settings</h2>
+        <button type="button" class="btn btn-sm" id="btnCloseSettings" aria-label="Close settings">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-section">
+          <label class="modal-section-label" for="settingTeamName">Team Name</label>
+          <input type="text" id="settingTeamName" placeholder="e.g., 6th-Grade Girls Basketball" maxlength="60">
+          <p class="modal-tip">Shown in the header subtitle and on printed assessment &amp; rotation sheets.</p>
+        </div>
+
+        <div class="modal-section">
+          <div class="modal-section-label">Install App</div>
+          <p id="installStatusTip" class="modal-tip">On iPhone/iPad Safari, tap <strong>Share &rarr; Add to Home Screen</strong>. On Android/Chrome, the Install button activates when available.</p>
+          <button type="button" class="btn btn-primary btn-sm" id="btnModalInstall" style="display:none;align-self:flex-start;">Install App</button>
+        </div>
+
+        <div class="modal-section">
+          <div class="modal-section-label">Backup &amp; Restore</div>
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-sm" id="btnModalExportJson">Export JSON Backup</button>
+            <button type="button" class="btn btn-sm" id="btnModalImportJson">Import JSON Backup</button>
+          </div>
+          <p class="modal-tip">Save your roster, shifts, checklist, and settings to a file or restore from another device.</p>
+        </div>
+
+        <div class="modal-section">
+          <div class="modal-section-label">New Season / Reset</div>
+          <p class="modal-tip">Clears all saved players, shifts, fouls, and checklist progress back to the single sample player.</p>
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-danger btn-sm" id="btnResetAllData">Reset All Data</button>
+            <button type="button" class="btn btn-sm" id="btnCancelResetAll" style="display:none;">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "courtvision_lineups_v4";
+      var INSTALL_DISMISSED_KEY = "courtvision_install_dismissed";
+      var SKILLS = [
+        { key: "ballHandling", label: "Ball Handling" },
+        { key: "shooting", label: "Shooting" },
+        { key: "passing", label: "Passing" },
+        { key: "defense", label: "Defense" },
+        { key: "rebounding", label: "Rebounding" },
+        { key: "awareness", label: "Awareness" }
+      ];
+
+      var DEFAULT_CHECKLIST = [
+        { id: "c1", group: "Pre-Game", text: "Confirm every active player is toggled Active/Out in Roster.", done: false },
+        { id: "c2", group: "Pre-Game", text: "Check league rules for shift length, pressing, and bonus fouls.", done: false },
+        { id: "c3", group: "Pre-Game", text: "Submit starting 5 and jersey numbers to the scorebook table.", done: false },
+        { id: "c4", group: "Pre-Game", text: "Assign warmups and verify water bottles / hair ties / jewelry off.", done: false },
+        { id: "c5", group: "Bench & In-Game", text: "Line up next 5 subs 1 minute before the shift whistle.", done: false },
+        { id: "c6", group: "Bench & In-Game", text: "Watch player fouls (warn at 3, sub plan at 4).", done: false },
+        { id: "c7", group: "Bench & In-Game", text: "Track team bonus status and remaining timeouts.", done: false },
+        { id: "c8", group: "Bench & In-Game", text: "Celebrate effort, rebounding, and passing on every trip back.", done: false }
+      ];
+
+      function createDefaultState() {
+        return {
+          players: [
+            {
+              id: "p_sample_1",
+              number: "10",
+              name: "Alex Sample",
+              position: "PG",
+              available: true,
+              fouls: 0,
+              skills: {
+                ballHandling: 3,
+                shooting: 3,
+                passing: 3,
+                defense: 3,
+                rebounding: 3,
+                awareness: 3
+              }
+            }
+          ],
+          shifts: [[], [], [], [], [], [], [], []],
+          settings: {
+            teamName: "6th-Grade Girls Basketball",
+            shiftCount: 8,
+            shiftLength: 4,
+            philosophy: "balanced",
+            sortBy: "number",
+            sortDir: "asc",
+            matrixView: "cards",
+            printMode: "assessment",
+            printLayout: "4x3"
+          },
+          scoreboard: {
+            teamFouls: 0,
+            oppFouls: 0,
+            timeouts: [false, false, false, false, false]
+          },
+          checklist: DEFAULT_CHECKLIST.map(function (item) {
+            return { id: item.id, group: item.group, text: item.text, done: item.done };
+          })
+        };
+      }
+
+      function safeLoad() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          var parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.players)) return createDefaultState();
+          var base = createDefaultState();
+          parsed.settings = Object.assign({}, base.settings, parsed.settings || {});
+          parsed.scoreboard = Object.assign({}, base.scoreboard, parsed.scoreboard || {});
+          if (!Array.isArray(parsed.scoreboard.timeouts) || parsed.scoreboard.timeouts.length !== 5) {
+            parsed.scoreboard.timeouts = [false, false, false, false, false];
+          }
+          if (!Array.isArray(parsed.checklist) || parsed.checklist.length === 0) {
+            parsed.checklist = base.checklist;
+          }
+          if (!Array.isArray(parsed.shifts)) {
+            parsed.shifts = base.shifts;
+          }
+          parsed.players = parsed.players.map(function (p) {
+            return {
+              id: p.id || ("p_" + Date.now() + "_" + Math.floor(Math.random() * 9999)),
+              number: p.number !== undefined ? String(p.number) : "",
+              name: p.name || "Player",
+              position: (p.position === "PG" || p.position === "Wing" || p.position === "Post") ? p.position : "Wing",
+              available: p.available !== false,
+              fouls: Number(p.fouls) || 0,
+              skills: {
+                ballHandling: clampRating(p.skills && p.skills.ballHandling),
+                shooting: clampRating(p.skills && p.skills.shooting),
+                passing: clampRating(p.skills && p.skills.passing),
+                defense: clampRating(p.skills && p.skills.defense),
+                rebounding: clampRating(p.skills && p.skills.rebounding),
+                awareness: clampRating(p.skills && p.skills.awareness)
+              }
+            };
+          });
+          if (parsed.players.length === 0) {
+            parsed.players = base.players;
+          }
+          return parsed;
+        } catch (err) {
+          return createDefaultState();
+        }
+      }
+
+      function safeSave() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Ignore storage errors inside restricted sandboxes
+        }
+      }
+
+      function clampRating(val) {
+        var n = parseInt(val, 10);
+        if (isNaN(n)) return 3;
+        return Math.max(1, Math.min(5, n));
+      }
+
+      function getAvgRating(player) {
+        var sum = 0;
+        for (var i = 0; i < SKILLS.length; i++) {
+          sum += Number(player.skills[SKILLS[i].key]) || 3;
+        }
+        return sum / SKILLS.length;
+      }
+
+      function getPlayerById(id) {
+        for (var i = 0; i < state.players.length; i++) {
+          if (state.players[i].id === id) return state.players[i];
+        }
+        return null;
+      }
+
+      function getActivePlayers() {
+        return state.players.filter(function (p) { return p.available !== false; });
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showToast(msg) {
+        var el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove("show");
+        }, 2200);
+      }
+
+      function showBootError(msg) {
+        var bar = document.getElementById("bootErrorBar");
+        var text = document.getElementById("bootErrorText");
+        if (text) text.textContent = msg || "A non-blocking error occurred while rendering.";
+        if (bar) bar.classList.add("show");
+      }
+
+      function runSafeRender(name, fn) {
+        try {
+          fn();
+        } catch (err) {
+          showBootError("Render issue in " + name + ": " + (err && err.message ? err.message : "unexpected error"));
+        }
+      }
+
+      function getSortedPlayers(list) {
+        var arr = (list || []).slice();
+        var sortBy = state.settings.sortBy || "number";
+        var dir = state.settings.sortDir === "desc" ? -1 : 1;
+        var posOrder = { PG: 1, Wing: 2, Post: 3 };
+        arr.sort(function (a, b) {
+          if (sortBy === "name") {
+            return String(a.name || "").localeCompare(String(b.name || "")) * dir;
+          }
+          if (sortBy === "position") {
+            var pa = posOrder[a.position] || 9;
+            var pb = posOrder[b.position] || 9;
+            if (pa !== pb) return (pa - pb) * dir;
+            return String(a.name || "").localeCompare(String(b.name || "")) * dir;
+          }
+          if (sortBy === "rating") {
+            return (getAvgRating(a) - getAvgRating(b)) * dir;
+          }
+          var na = parseInt(a.number, 10);
+          var nb = parseInt(b.number, 10);
+          if (!isNaN(na) && !isNaN(nb)) return (na - nb) * dir;
+          return String(a.number || "").localeCompare(String(b.number || "")) * dir;
+        });
+        return arr;
+      }
+
+      function ensureShiftsSize() {
+        var count = Math.max(2, Math.min(16, parseInt(state.settings.shiftCount, 10) || 8));
+        state.settings.shiftCount = count;
+        if (!Array.isArray(state.shifts)) state.shifts = [];
+        while (state.shifts.length < count) {
+          state.shifts.push([]);
+        }
+        if (state.shifts.length > count) {
+          state.shifts = state.shifts.slice(0, count);
+        }
+        if (currentShiftIdx >= count) {
+          currentShiftIdx = Math.max(0, count - 1);
+        }
+      }
+
+      function getPlayerShiftCounts() {
+        var counts = {};
+        state.players.forEach(function (p) { counts[p.id] = 0; });
+        state.shifts.forEach(function (ids) {
+          (ids || []).forEach(function (pid) {
+            if (pid && counts[pid] !== undefined) counts[pid]++;
+          });
+        });
+        return counts;
+      }
+
+      function formatShiftRange(idx) {
+        var len = Math.max(1, parseInt(state.settings.shiftLength, 10) || 4);
+        var start = idx * len;
+        var end = (idx + 1) * len;
+        return start + ":00 \u2013 " + end + ":00";
+      }
+
+      function autoBalanceShifts() {
+        ensureShiftsSize();
+        var active = getActivePlayers();
+        if (active.length === 0) {
+          showToast("No active players available.");
+          return;
+        }
+        var count = state.settings.shiftCount;
+        var phil = state.settings.philosophy || "balanced";
+        var played = {};
+        active.forEach(function (p) { played[p.id] = 0; });
+
+        var newShifts = [];
+        var ranked = active.slice().sort(function (a, b) {
+          return getAvgRating(b) - getAvgRating(a);
+        });
+        var starters = ranked.slice(0, Math.min(5, ranked.length)).map(function (p) { return p.id; });
+
+        for (var s = 0; s < count; s++) {
+          var lineup = [];
+          if (phil === "platoon" && active.length >= 10) {
+            var pool = (s % 2 === 0) ? ranked.slice(0, 5) : ranked.slice(5, 10);
+            lineup = pool.map(function (p) { return p.id; });
+          } else if (phil === "starters_close" && (s === 0 || s === count - 1)) {
+            lineup = starters.slice();
+          } else {
+            var candidates = active.slice().sort(function (a, b) {
+              var diff = (played[a.id] || 0) - (played[b.id] || 0);
+              if (diff !== 0) return diff;
+              return getAvgRating(b) - getAvgRating(a);
+            });
+            if (phil === "balanced" && candidates.length >= 5) {
+              var pg = candidates.find(function (p) { return p.position === "PG"; });
+              if (pg && lineup.indexOf(pg.id) === -1) lineup.push(pg.id);
+              var post = candidates.find(function (p) { return p.position === "Post" && lineup.indexOf(p.id) === -1; });
+              if (post) lineup.push(post.id);
+            }
+            for (var c = 0; c < candidates.length && lineup.length < 5; c++) {
+              if (lineup.indexOf(candidates[c].id) === -1) {
+                lineup.push(candidates[c].id);
+              }
+            }
+          }
+          lineup.forEach(function (pid) { played[pid] = (played[pid] || 0) + 1; });
+          newShifts.push(lineup);
+        }
+
+        state.shifts = newShifts;
+        safeSave();
+        renderAll();
+        showToast("Shifts auto-balanced.");
+      }
+
+      function renderHeaderStats() {
+        var activeCount = getActivePlayers().length;
+        var rosterEl = document.getElementById("headerRosterStat");
+        var shiftEl = document.getElementById("headerShiftStat");
+        var subEl = document.getElementById("headerSubtitle");
+        if (rosterEl) rosterEl.innerHTML = "Roster: <strong>" + activeCount + "/" + state.players.length + "</strong>";
+        if (shiftEl) shiftEl.innerHTML = "Shifts: <strong>" + state.settings.shiftCount + " &times; " + state.settings.shiftLength + "m</strong>";
+        if (subEl) {
+          var tName = (state.settings.teamName || "6th-Grade Girls Basketball").trim();
+          subEl.innerHTML = escapeHtml(tName) + " &bull; Lineups, Rotations &amp; Sideline Tracker";
+        }
+      }
+
+      function renderRoster() {
+        var grid = document.getElementById("rosterGrid");
+        var availSummary = document.getElementById("rosterAvailSummary");
+        var sortSelect = document.getElementById("sortSelect");
+        var sortDirBtn = document.getElementById("btnSortDir");
+        if (!grid) return;
+
+        var players = Array.isArray(state.players) ? state.players : [];
+        var activeCount = players.filter(function (p) { return p && p.available !== false; }).length;
+        if (availSummary) availSummary.textContent = activeCount + " / " + players.length + " Active";
+        if (sortSelect) sortSelect.value = state.settings.sortBy || "number";
+        if (sortDirBtn) sortDirBtn.innerHTML = (state.settings.sortDir === "desc" ? "&darr; Desc" : "&uarr; Asc");
+
+        if (players.length === 0) {
+          grid.innerHTML = '<div class="notice-banner">No players on the roster yet. Add a player above to get started.</div>';
+          return;
+        }
+
+        var sorted = getSortedPlayers(players);
+        var html = "";
+        sorted.forEach(function (p) {
+          var isAvail = p.available !== false;
+          var avg = getAvgRating(p).toFixed(1);
+          html += '<article class="player-card ' + (isAvail ? "" : "player-out") + '" data-pid="' + escapeHtml(p.id) + '">';
+          html += '  <div class="player-head">';
+          html += '    <input type="text" class="jersey-input js-edit-num" value="' + escapeHtml(p.number) + '" maxlength="3" aria-label="Jersey number">';
+          html += '    <input type="text" class="name-input js-edit-name" value="' + escapeHtml(p.name) + '" aria-label="Player name">';
+          html += '    <span class="overall-chip">' + avg + '</span>';
+          html += '  </div>';
+          html += '  <div class="player-meta-row">';
+          html += '    <div style="display:flex;align-items:center;gap:6px;">';
+          html += '      <span class="pos-badge pos-' + escapeHtml(p.position) + '">' + escapeHtml(p.position) + '</span>';
+          html += '      <select class="pos-select js-edit-pos" aria-label="Position">';
+          html += '        <option value="PG"' + (p.position === "PG" ? " selected" : "") + '>PG</option>';
+          html += '        <option value="Wing"' + (p.position === "Wing" ? " selected" : "") + '>Wing</option>';
+          html += '        <option value="Post"' + (p.position === "Post" ? " selected" : "") + '>Post</option>';
+          html += '      </select>';
+          html += '    </div>';
+          html += '    <button type="button" class="avail-toggle-btn js-toggle-avail ' + (isAvail ? "active" : "out") + '">';
+          html += (isAvail ? "Active" : "Out");
+          html += '    </button>';
+          html += '  </div>';
+          html += '  <div class="skills-list">';
+          SKILLS.forEach(function (sk) {
+            var val = clampRating(p.skills && p.skills[sk.key]);
+            html += '    <div class="skill-row">';
+            html += '      <div class="skill-label-row"><span>' + escapeHtml(sk.label) + '</span><span class="js-skill-val">' + val + '</span></div>';
+            html += '      <input type="range" min="1" max="5" step="1" class="js-edit-skill" data-skill="' + escapeHtml(sk.key) + '" value="' + val + '">';
+            html += '    </div>';
+          });
+          html += '  </div>';
+          html += '  <div class="player-footer">';
+          html += '    <span>Fouls: <strong>' + (Number(p.fouls) || 0) + '</strong></span>';
+          html += '    <button type="button" class="btn btn-danger btn-sm js-delete-player">Remove</button>';
+          html += '  </div>';
+          html += '</article>';
+        });
+        grid.innerHTML = html;
+      }
+
+      function evaluateShiftChemistry(ids) {
+        var players = (ids || []).map(getPlayerById).filter(Boolean);
+        if (players.length === 0) {
+          return { label: "Empty Shift", cls: "chem-warn", avg: "0.0", detail: "0/5 assigned" };
+        }
+        var sum = 0;
+        var defSum = 0;
+        var pgCount = 0;
+        var postCount = 0;
+        players.forEach(function (p) {
+          sum += getAvgRating(p);
+          defSum += clampRating(p.skills && p.skills.defense);
+          if (p.position === "PG") pgCount++;
+          if (p.position === "Post") postCount++;
+        });
+        var avg = sum / players.length;
+        var defAvg = (defSum / players.length).toFixed(1);
+        var label = "Balanced";
+        var cls = "chem-balanced";
+        if (players.length < 5) {
+          label = players.length + "/5 Players";
+          cls = "chem-warn";
+        } else if (pgCount === 0) {
+          label = "Needs Handler";
+          cls = "chem-warn";
+        } else if (postCount === 0) {
+          label = "Needs Post";
+          cls = "chem-warn";
+        } else if (avg >= 3.3) {
+          label = "Strong Chemistry";
+          cls = "chem-strong";
+        }
+        return {
+          label: label,
+          cls: cls,
+          avg: avg.toFixed(1),
+          detail: "PG:" + pgCount + " P:" + postCount + " D:" + defAvg
+        };
+      }
+
+      function renderMatrix() {
+        ensureShiftsSize();
+        var philSel = document.getElementById("philosophySelect");
+        var countInput = document.getElementById("shiftCountInput");
+        var lenInput = document.getElementById("shiftLenInput");
+        var btnCards = document.getElementById("btnViewCards");
+        var btnGrid = document.getElementById("btnViewGrid");
+        var noticeEl = document.getElementById("matrixNotice");
+        var reportEl = document.getElementById("matrixReportBar");
+        var contentEl = document.getElementById("matrixContent");
+
+        var viewMode = state.settings.matrixView === "grid" ? "grid" : "cards";
+        if (philSel) philSel.value = state.settings.philosophy || "balanced";
+        if (countInput) countInput.value = String(state.settings.shiftCount);
+        if (lenInput) lenInput.value = String(state.settings.shiftLength);
+        if (btnCards) btnCards.classList.toggle("btn-primary", viewMode === "cards");
+        if (btnGrid) btnGrid.classList.toggle("btn-primary", viewMode === "grid");
+
+        var active = getActivePlayers();
+        if (noticeEl) {
+          noticeEl.innerHTML = active.length < 5
+            ? '<div class="notice-banner">Tip: Add at least 5 active players on the Roster tab for full 5-on-5 auto-balanced shifts.</div>'
+            : "";
+        }
+
+        var counts = getPlayerShiftCounts();
+        var totalSlots = 0;
+        var ratingSum = 0;
+        var minCount = state.players.length ? Infinity : 0;
+        var maxCount = 0;
+        state.players.forEach(function (p) {
+          var c = counts[p.id] || 0;
+          if (p.available !== false) {
+            if (c < minCount) minCount = c;
+            if (c > maxCount) maxCount = c;
+          }
+        });
+        if (!isFinite(minCount)) minCount = 0;
+
+        state.shifts.forEach(function (ids) {
+          (ids || []).forEach(function (pid) {
+            var p = getPlayerById(pid);
+            if (p) {
+              totalSlots++;
+              ratingSum += getAvgRating(p);
+            }
+          });
+        });
+        var avgBalance = totalSlots > 0 ? (ratingSum / totalSlots).toFixed(2) : "0.00";
+
+        if (reportEl) {
+          var pillsHtml = "";
+          getSortedPlayers(state.players).forEach(function (p) {
+            var c = counts[p.id] || 0;
+            var mins = c * (parseInt(state.settings.shiftLength, 10) || 4);
+            pillsHtml += '<span class="fairness-pill">#' + escapeHtml(p.number) + ' ' + escapeHtml(p.name) + ': <strong>' + c + '</strong> (' + mins + 'm)</span>';
+          });
+          reportEl.innerHTML =
+            '<div class="report-bar">' +
+            '  <div class="report-stat"><div class="report-stat-label">Total Shifts</div><div class="report-stat-val">' + state.settings.shiftCount + ' &times; ' + state.settings.shiftLength + 'm</div></div>' +
+            '  <div class="report-stat"><div class="report-stat-label">Avg Balance</div><div class="report-stat-val">' + avgBalance + ' / 5.0</div></div>' +
+            '  <div class="report-stat"><div class="report-stat-label">Fairness Spread</div><div class="report-stat-val">' + minCount + ' &ndash; ' + maxCount + ' shifts</div></div>' +
+            '</div>' +
+            '<div class="fairness-pills">' + (pillsHtml || '<span class="section-sub">No players yet.</span>') + '</div>';
+        }
+
+        if (!contentEl) return;
+        if (viewMode === "grid") {
+          var sortedGridPlayers = getSortedPlayers(state.players);
+          var gHtml = '<div class="matrix-scroll"><table class="matrix-table"><thead><tr><th>Player</th>';
+          for (var s = 0; s < state.settings.shiftCount; s++) {
+            gHtml += '<th>S' + (s + 1) + '</th>';
+          }
+          gHtml += '<th>Total</th></tr></thead><tbody>';
+          sortedGridPlayers.forEach(function (p) {
+            gHtml += '<tr><td><span class="pos-badge pos-' + escapeHtml(p.position) + '" style="margin-right:6px;">' + escapeHtml(p.position) + '</span>#' + escapeHtml(p.number) + ' ' + escapeHtml(p.name) + '</td>';
+            var rowTotal = 0;
+            for (var sc = 0; sc < state.settings.shiftCount; sc++) {
+              var on = (state.shifts[sc] || []).indexOf(p.id) !== -1;
+              if (on) rowTotal++;
+              gHtml += '<td><button type="button" class="cell-toggle js-grid-toggle ' + (on ? "on" : "") + '" data-shift="' + sc + '" data-pid="' + escapeHtml(p.id) + '">' + (on ? "&bull;" : "") + '</button></td>';
+            }
+            gHtml += '<td><strong>' + rowTotal + '</strong></td></tr>';
+          });
+          gHtml += '</tbody></table></div>';
+          contentEl.innerHTML = gHtml;
+          return;
+        }
+
+        var cHtml = '<div class="shift-cards-grid">';
+        var rosterOptions = getSortedPlayers(state.players);
+        for (var idx = 0; idx < state.settings.shiftCount; idx++) {
+          var ids = state.shifts[idx] || [];
+          var chem = evaluateShiftChemistry(ids);
+          cHtml += '<div class="shift-card">';
+          cHtml += '  <div class="shift-card-head"><div><span class="shift-title">Shift ' + (idx + 1) + '</span> <span class="shift-time">' + formatShiftRange(idx) + '</span></div><span class="overall-chip">Avg ' + chem.avg + '</span></div>';
+          cHtml += '  <div class="shift-slots">';
+          for (var slot = 0; slot < 5; slot++) {
+            var assignedId = ids[slot] || "";
+            var assignedPlayer = getPlayerById(assignedId);
+            cHtml += '    <div class="slot-row">';
+            cHtml += '      <span class="slot-num">' + (slot + 1) + '</span>';
+            if (assignedPlayer) {
+              cHtml += '      <span class="pos-badge pos-' + escapeHtml(assignedPlayer.position) + '">' + escapeHtml(assignedPlayer.position) + '</span>';
+            }
+            cHtml += '      <select class="js-slot-select" data-shift="' + idx + '" data-slot="' + slot + '">';
+            cHtml += '        <option value="">-- Open Slot --</option>';
+            rosterOptions.forEach(function (rp) {
+              var sel = rp.id === assignedId ? " selected" : "";
+              var outTag = rp.available === false ? " (Out)" : "";
+              cHtml += '<option value="' + escapeHtml(rp.id) + '"' + sel + '>#' + escapeHtml(rp.number) + ' ' + escapeHtml(rp.name) + ' [' + escapeHtml(rp.position) + ']' + outTag + '</option>';
+            });
+            cHtml += '      </select>';
+            cHtml += '    </div>';
+          }
+          cHtml += '  </div>';
+          cHtml += '  <div class="shift-report-footer"><span class="chem-badge ' + chem.cls + '">' + escapeHtml(chem.label) + '</span><span>' + escapeHtml(chem.detail) + '</span></div>';
+          cHtml += '</div>';
+        }
+        cHtml += '</div>';
+        contentEl.innerHTML = cHtml;
+      }
+
+      function renderScoreboard() {
+        var sb = state.scoreboard || { teamFouls: 0, oppFouls: 0, timeouts: [false, false, false, false, false] };
+        var teamFouls = Math.max(0, Number(sb.teamFouls) || 0);
+        var oppFouls = Math.max(0, Number(sb.oppFouls) || 0);
+        var tfEl = document.getElementById("teamFoulCount");
+        var ofEl = document.getElementById("oppFoulCount");
+        var tbEl = document.getElementById("teamBonusBadge");
+        var obEl = document.getElementById("oppBonusBadge");
+        var dotsEl = document.getElementById("timeoutDots");
+
+        if (tfEl) tfEl.textContent = String(teamFouls);
+        if (ofEl) ofEl.textContent = String(oppFouls);
+
+        if (tbEl) {
+          if (teamFouls >= 10) {
+            tbEl.style.display = "inline-block";
+            tbEl.className = "sb-bonus double";
+            tbEl.textContent = "Double Bonus";
+          } else if (teamFouls >= 5) {
+            tbEl.style.display = "inline-block";
+            tbEl.className = "sb-bonus bonus";
+            tbEl.textContent = "Bonus";
+          } else {
+            tbEl.style.display = "none";
+          }
+        }
+
+        if (obEl) {
+          if (oppFouls >= 10) {
+            obEl.style.display = "inline-block";
+            obEl.className = "sb-bonus double";
+            obEl.textContent = "Double Bonus";
+          } else if (oppFouls >= 5) {
+            obEl.style.display = "inline-block";
+            obEl.className = "sb-bonus bonus";
+            obEl.textContent = "Bonus";
+          } else {
+            obEl.style.display = "none";
+          }
+        }
+
+        if (dotsEl) {
+          var tos = Array.isArray(sb.timeouts) ? sb.timeouts : [false, false, false, false, false];
+          var dHtml = "";
+          for (var i = 0; i < 5; i++) {
+            var used = Boolean(tos[i]);
+            dHtml += '<button type="button" class="to-dot js-toggle-to ' + (used ? "used" : "") + '" data-idx="' + i + '" title="Toggle Timeout ' + (i + 1) + '">T' + (i + 1) + '</button>';
+          }
+          dotsEl.innerHTML = dHtml;
+        }
+      }
+
+      function renderClockDisplay() {
+        var mins = Math.floor(clockSeconds / 60);
+        var secs = clockSeconds % 60;
+        var el = document.getElementById("liveClockDisplay");
+        var btn = document.getElementById("btnClockToggle");
+        if (el) el.textContent = (mins < 10 ? "0" : "") + mins + ":" + (secs < 10 ? "0" : "") + secs;
+        if (btn) btn.textContent = clockInterval ? "Pause" : "Start";
+      }
+
+      function renderLive() {
+        ensureShiftsSize();
+        renderScoreboard();
+        renderClockDisplay();
+
+        var label = document.getElementById("liveShiftLabel");
+        if (label) label.textContent = "Shift " + (currentShiftIdx + 1) + " of " + state.settings.shiftCount + " (" + formatShiftRange(currentShiftIdx) + ")";
+
+        var active = getActivePlayers();
+        var onCourtIds = (state.shifts[currentShiftIdx] || []).filter(function (pid) {
+          var p = getPlayerById(pid);
+          return p && p.available !== false;
+        });
+
+        var noticeEl = document.getElementById("liveNotice");
+        if (noticeEl) {
+          if (active.length < 5) {
+            noticeEl.innerHTML = '<div class="notice-banner">Fewer than 5 active players available. Update your Roster or click Auto-Balance on Shift Matrix.</div>';
+          } else {
+            noticeEl.innerHTML = "";
+          }
+        }
+
+        var onCourtEl = document.getElementById("liveOnCourt");
+        var benchEl = document.getElementById("liveBench");
+        if (!onCourtEl || !benchEl) return;
+
+        var onHtml = "";
+        if (onCourtIds.length === 0) {
+          onHtml = '<div class="section-sub">No players assigned to this shift yet.</div>';
+        } else {
+          onCourtIds.forEach(function (pid) {
+            var p = getPlayerById(pid);
+            if (!p) return;
+            var fouls = p.fouls || 0;
+            var rowCls = fouls >= 5 ? "foul-out" : (fouls >= 3 ? "foul-warn" : "");
+            var badgeCls = fouls >= 5 ? "danger" : (fouls >= 3 ? "warn" : "");
+            onHtml += '<div class="live-player-row ' + rowCls + '">';
+            onHtml += '  <div style="display:flex;align-items:center;gap:8px;min-width:0;">';
+            onHtml += '    <span class="pos-badge pos-' + escapeHtml(p.position) + '">' + escapeHtml(p.position) + '</span>';
+            onHtml += '    <strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">#' + escapeHtml(p.number) + ' ' + escapeHtml(p.name) + '</strong>';
+            onHtml += '  </div>';
+            onHtml += '  <div style="display:flex;align-items:center;gap:6px;">';
+            onHtml += '    <span class="foul-badge ' + badgeCls + '">F: ' + fouls + '</span>';
+            onHtml += '    <button type="button" class="btn btn-sm js-player-foul" data-pid="' + escapeHtml(p.id) + '">+F</button>';
+            onHtml += '    <button type="button" class="btn btn-sm btn-danger js-sub-out" data-pid="' + escapeHtml(p.id) + '">Out</button>';
+            onHtml += '  </div>';
+            onHtml += '</div>';
+          });
+        }
+        onCourtEl.innerHTML = onHtml;
+
+        var benchPlayers = getSortedPlayers(active).filter(function (p) {
+          return onCourtIds.indexOf(p.id) === -1;
+        });
+        var benchHtml = "";
+        if (benchPlayers.length === 0) {
+          benchHtml = '<div class="section-sub">No players currently on the bench.</div>';
+        } else {
+          benchPlayers.forEach(function (p) {
+            var fouls = p.fouls || 0;
+            benchHtml += '<div class="live-player-row">';
+            benchHtml += '  <div style="display:flex;align-items:center;gap:8px;min-width:0;">';
+            benchHtml += '    <span class="pos-badge pos-' + escapeHtml(p.position) + '">' + escapeHtml(p.position) + '</span>';
+            benchHtml += '    <strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">#' + escapeHtml(p.number) + ' ' + escapeHtml(p.name) + '</strong>';
+            benchHtml += '  </div>';
+            benchHtml += '  <div style="display:flex;align-items:center;gap:6px;">';
+            benchHtml += '    <span class="foul-badge">F: ' + fouls + '</span>';
+            benchHtml += '    <button type="button" class="btn btn-sm btn-success js-sub-in" data-pid="' + escapeHtml(p.id) + '">Sub In</button>';
+            benchHtml += '  </div>';
+            benchHtml += '</div>';
+          });
+        }
+        benchEl.innerHTML = benchHtml;
+      }
+
+      function renderChecklist() {
+        var el = document.getElementById("checklistContainer");
+        if (!el) return;
+        if (!Array.isArray(state.checklist) || state.checklist.length === 0) {
+          state.checklist = DEFAULT_CHECKLIST.map(function (item) {
+            return { id: item.id, group: item.group, text: item.text, done: false };
+          });
+          safeSave();
+        }
+        var groups = {};
+        state.checklist.forEach(function (item) {
+          var g = item.group || "General";
+          if (!groups[g]) groups[g] = [];
+          groups[g].push(item);
+        });
+        var html = "";
+        Object.keys(groups).forEach(function (gName) {
+          html += '<div class="checklist-group-title">' + escapeHtml(gName) + '</div>';
+          groups[gName].forEach(function (item) {
+            html += '<label class="checklist-item ' + (item.done ? "done" : "") + '">';
+            html += '  <input type="checkbox" class="js-check-item" data-cid="' + escapeHtml(item.id) + '"' + (item.done ? " checked" : "") + '>';
+            html += '  <span>' + escapeHtml(item.text) + '</span>';
+            html += '</label>';
+          });
+        });
+        el.innerHTML = html;
+      }
+
+      function renderPrintSheet() {
+        var preview = document.getElementById("printSheetPreview");
+        var btnAssess = document.getElementById("btnPrintModeAssess");
+        var btnRot = document.getElementById("btnPrintModeRotation");
+        var layoutSel = document.getElementById("printLayoutSelect");
+        var noticeEl = document.getElementById("printNotice");
+        if (!preview) return;
+
+        var mode = state.settings.printMode || "assessment";
+        var layout = state.settings.printLayout || "4x3";
+
+        if (btnAssess) btnAssess.classList.toggle("btn-primary", mode === "assessment");
+        if (btnRot) btnRot.classList.toggle("btn-primary", mode === "rotation");
+        if (layoutSel) {
+          layoutSel.value = layout;
+          layoutSel.style.display = mode === "assessment" ? "inline-block" : "none";
+        }
+
+        if (noticeEl) {
+          noticeEl.innerHTML = state.players.length < 5
+            ? '<div class="notice-banner">Tip: Add more players on the Roster tab to fill out a full team print sheet.</div>'
+            : "";
+        }
+        var teamPrefix = escapeHtml((state.settings.teamName || "6th-Grade Girls Basketball").trim());
+        if (mode === "rotation") {
+          ensureShiftsSize();
+          var rHtml = '<div class="print-header"><div><h2>' + teamPrefix + ' &mdash; Game-Day Rotation Sheet</h2><div class="print-meta">Opponent: ____________________ &nbsp;&bull;&nbsp; Date: ____________</div></div><div class="print-meta">' + state.settings.shiftCount + ' Shifts &times; ' + state.settings.shiftLength + ' min</div></div>';
+          rHtml += '<div class="rot-print-grid">';
+          for (var i = 0; i < state.settings.shiftCount; i++) {
+            var ids = state.shifts[i] || [];
+            rHtml += '<div class="rot-print-card">';
+            rHtml += '  <div class="rot-print-head"><span>Shift ' + (i + 1) + '</span><span>' + formatShiftRange(i) + '</span></div>';
+            rHtml += '  <table class="rot-print-table"><thead><tr><th>#</th><th>Player</th><th>Pos</th><th>Sub</th></tr></thead><tbody>';
+            for (var s = 0; s < 5; s++) {
+              var p = getPlayerById(ids[s]);
+              if (p) {
+                rHtml += '<tr><td><strong>' + escapeHtml(p.number) + '</strong></td><td>' + escapeHtml(p.name) + '</td><td>' + escapeHtml(p.position) + '</td><td><span class="rot-check-box"></span></td></tr>';
+              } else {
+                rHtml += '<tr><td>&ndash;</td><td style="color:#94a3b8;">Open</td><td>&ndash;</td><td><span class="rot-check-box"></span></td></tr>';
+              }
+            }
+            rHtml += '  </tbody></table></div>';
+          }
+          rHtml += '</div>';
+          preview.innerHTML = rHtml;
+          return;
+        }
+
+        // Self-Assessment Sheet
+        var sorted = getSortedPlayers(state.players);
+        var aHtml = '<div class="print-header"><div><h2>' + teamPrefix + ' &mdash; Self-Assessment &amp; Skill Sheet</h2><div class="print-meta">Date: ____________ &nbsp;&bull;&nbsp; Practice #: ____ &nbsp;&bull;&nbsp; Evaluator: ________________</div></div><div class="print-meta">Circle 1 (Learning) to 5 (Strong)</div></div>';
+        aHtml += '<div class="assess-grid layout-' + escapeHtml(layout) + '">';
+        sorted.forEach(function (p) {
+          aHtml += '<div class="assess-box">';
+          aHtml += '  <div class="assess-box-head"><span>#' + escapeHtml(p.number) + ' ' + escapeHtml(p.name) + '</span><span>' + escapeHtml(p.position) + '</span></div>';
+          SKILLS.forEach(function (sk) {
+            aHtml += '  <div class="assess-skill-row"><span>' + escapeHtml(sk.label) + '</span><span class="rating-circles"><span class="r-circle">1</span><span class="r-circle">2</span><span class="r-circle">3</span><span class="r-circle">4</span><span class="r-circle">5</span></span></div>';
+          });
+          aHtml += '  <div class="assess-notes-line">Notes:</div>';
+          aHtml += '</div>';
+        });
+        aHtml += '</div>';
+        preview.innerHTML = aHtml;
+      }
+
+      function renderAll() {
+        runSafeRender("Header", renderHeaderStats);
+        runSafeRender("Roster", renderRoster);
+        runSafeRender("ShiftMatrix", renderMatrix);
+        runSafeRender("LiveTracker", renderLive);
+        runSafeRender("Checklist", renderChecklist);
+        runSafeRender("PrintSheet", renderPrintSheet);
+      }
+
+      function switchTab(tabName) {
+        var btns = document.querySelectorAll(".tab-btn");
+        var panels = document.querySelectorAll(".tab-panel");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle("active", btns[i].getAttribute("data-tab") === tabName);
+        }
+        for (var j = 0; j < panels.length; j++) {
+          panels[j].classList.toggle("active", panels[j].id === "tab-" + tabName);
+        }
+        renderAll();
+      }
+
+      var state = safeLoad();
+      var currentShiftIdx = 0;
+      var clockSeconds = Math.max(1, parseInt(state.settings.shiftLength, 10) || 4) * 60;
+      var clockInterval = null;
+      var toastTimer = null;
+      var deferredInstallPrompt = null;
+      var resetConfirmPending = false;
+
+      function isInstallDismissed() {
+        try {
+          return window.localStorage.getItem(INSTALL_DISMISSED_KEY) === "1";
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function markInstallDismissed() {
+        try {
+          window.localStorage.setItem(INSTALL_DISMISSED_KEY, "1");
+        } catch (err) {
+          // Ignore storage restrictions
+        }
+      }
+
+      function updateInstallUI() {
+        var banner = document.getElementById("installBanner");
+        var modalBtn = document.getElementById("btnModalInstall");
+        var statusTip = document.getElementById("installStatusTip");
+        if (banner) {
+          banner.classList.toggle("show", Boolean(deferredInstallPrompt) && !isInstallDismissed());
+        }
+        if (modalBtn) {
+          modalBtn.style.display = deferredInstallPrompt ? "inline-flex" : "none";
+        }
+        if (statusTip && deferredInstallPrompt) {
+          statusTip.innerHTML = "This device supports installing CourtVision as a standalone app.";
+        }
+      }
+
+      function triggerInstallPrompt() {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(function () {
+          deferredInstallPrompt = null;
+          markInstallDismissed();
+          updateInstallUI();
+        }).catch(function () {
+          deferredInstallPrompt = null;
+          updateInstallUI();
+        });
+      }
+
+      function triggerExportJson() {
+        try {
+          var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "courtvision_roster_backup.json";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast("Backup exported.");
+        } catch (err) {
+          showToast("Export failed.");
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        document.getElementById("btnDismissBootError").addEventListener("click", function () {
+          document.getElementById("bootErrorBar").classList.remove("show");
+        });
+
+        // PWA Install Events
+        window.addEventListener("beforeinstallprompt", function (ev) {
+          ev.preventDefault();
+          deferredInstallPrompt = ev;
+          updateInstallUI();
+        });
+
+        window.addEventListener("appinstalled", function () {
+          deferredInstallPrompt = null;
+          markInstallDismissed();
+          updateInstallUI();
+          var tip = document.getElementById("installStatusTip");
+          if (tip) tip.textContent = "CourtVision is installed on this device.";
+          showToast("App installed.");
+        });
+
+        document.getElementById("btnBannerInstall").addEventListener("click", triggerInstallPrompt);
+        document.getElementById("btnModalInstall").addEventListener("click", triggerInstallPrompt);
+        document.getElementById("btnBannerDismiss").addEventListener("click", function () {
+          markInstallDismissed();
+          updateInstallUI();
+        });
+
+        // Settings Modal
+        var settingsModal = document.getElementById("settingsModal");
+        var settingTeamName = document.getElementById("settingTeamName");
+        var btnResetAll = document.getElementById("btnResetAllData");
+        var btnCancelReset = document.getElementById("btnCancelResetAll");
+
+        function resetConfirmState() {
+          resetConfirmPending = false;
+          btnResetAll.textContent = "Reset All Data";
+          btnCancelReset.style.display = "none";
+        }
+
+        function openSettingsModal() {
+          settingTeamName.value = state.settings.teamName || "6th-Grade Girls Basketball";
+          resetConfirmState();
+          updateInstallUI();
+          settingsModal.classList.add("open");
+        }
+
+        function closeSettingsModal() {
+          resetConfirmState();
+          settingsModal.classList.remove("open");
+        }
+
+        document.getElementById("btnOpenSettings").addEventListener("click", openSettingsModal);
+        document.getElementById("btnCloseSettings").addEventListener("click", closeSettingsModal);
+        settingsModal.addEventListener("click", function (ev) {
+          if (ev.target === settingsModal) closeSettingsModal();
+        });
+
+        settingTeamName.addEventListener("input", function () {
+          state.settings.teamName = this.value;
+          safeSave();
+          renderHeaderStats();
+          renderPrintSheet();
+        });
+
+        document.getElementById("btnModalExportJson").addEventListener("click", triggerExportJson);
+        document.getElementById("btnModalImportJson").addEventListener("click", function () {
+          document.getElementById("importFileInput").click();
+        });
+
+        btnResetAll.addEventListener("click", function () {
+          if (!resetConfirmPending) {
+            resetConfirmPending = true;
+            btnResetAll.textContent = "Confirm Reset All";
+            btnCancelReset.style.display = "inline-flex";
+            return;
+          }
+          if (clockInterval) {
+            clearInterval(clockInterval);
+            clockInterval = null;
+          }
+          state = createDefaultState();
+          safeSave();
+          currentShiftIdx = 0;
+          clockSeconds = Math.max(1, parseInt(state.settings.shiftLength, 10) || 4) * 60;
+          settingTeamName.value = state.settings.teamName;
+          resetConfirmState();
+          renderAll();
+          closeSettingsModal();
+          showToast("All data reset for new season.");
+        });
+
+        btnCancelReset.addEventListener("click", resetConfirmState);
+
+        // Tab Switching
+        var tabBtns = document.querySelectorAll(".tab-btn");
+        for (var i = 0; i < tabBtns.length; i++) {
+          tabBtns[i].addEventListener("click", function () {
+            switchTab(this.getAttribute("data-tab"));
+          });
+        }
+
+        // Add Player
+        document.getElementById("btnAddPlayer").addEventListener("click", function () {
+          var numInput = document.getElementById("newNumber");
+          var nameInput = document.getElementById("newName");
+          var posInput = document.getElementById("newPosition");
+          var name = nameInput.value.trim();
+          var num = numInput.value.trim();
+          if (!name) {
+            showToast("Please enter a player name.");
+            return;
+          }
+          state.players.push({
+            id: "p_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+            number: num || String(state.players.length + 1),
+            name: name,
+            position: posInput.value || "Wing",
+            available: true,
+            fouls: 0,
+            skills: { ballHandling: 3, shooting: 3, passing: 3, defense: 3, rebounding: 3, awareness: 3 }
+          });
+          numInput.value = "";
+          nameInput.value = "";
+          safeSave();
+          renderAll();
+          showToast("Added " + name + ".");
+        });
+
+        // Sort Controls
+        document.getElementById("sortSelect").addEventListener("change", function () {
+          state.settings.sortBy = this.value;
+          safeSave();
+          renderRoster();
+        });
+
+        document.getElementById("btnSortDir").addEventListener("click", function () {
+          state.settings.sortDir = state.settings.sortDir === "desc" ? "asc" : "desc";
+          safeSave();
+          renderRoster();
+        });
+
+        // Export / Import JSON
+        document.getElementById("btnExportJson").addEventListener("click", triggerExportJson);
+
+        document.getElementById("btnImportJson").addEventListener("click", function () {
+          document.getElementById("importFileInput").click();
+        });
+
+        document.getElementById("importFileInput").addEventListener("change", function (ev) {
+          var file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (loadEv) {
+            try {
+              var imported = JSON.parse(String(loadEv.target.result));
+              if (!imported || !Array.isArray(imported.players)) {
+                showToast("Invalid backup file.");
+                return;
+              }
+              state = imported;
+              safeSave();
+              state = safeLoad();
+              clockSeconds = Math.max(1, parseInt(state.settings.shiftLength, 10) || 4) * 60;
+              renderAll();
+              showToast("Backup imported.");
+            } catch (err) {
+              showToast("Could not read JSON file.");
+            }
+          };
+          reader.readAsText(file);
+          ev.target.value = "";
+        });
+
+        // Roster Inline Editing Delegation
+        var rosterGrid = document.getElementById("rosterGrid");
+        rosterGrid.addEventListener("input", function (ev) {
+          var card = ev.target.closest(".player-card");
+          if (!card) return;
+          var p = getPlayerById(card.getAttribute("data-pid"));
+          if (!p) return;
+
+          if (ev.target.classList.contains("js-edit-num")) {
+            p.number = ev.target.value;
+            safeSave();
+          } else if (ev.target.classList.contains("js-edit-name")) {
+            p.name = ev.target.value;
+            safeSave();
+          } else if (ev.target.classList.contains("js-edit-skill")) {
+            var sk = ev.target.getAttribute("data-skill");
+            p.skills[sk] = clampRating(ev.target.value);
+            var valSpan = ev.target.parentNode.querySelector(".js-skill-val");
+            if (valSpan) valSpan.textContent = String(p.skills[sk]);
+            var chip = card.querySelector(".overall-chip");
+            if (chip) chip.textContent = getAvgRating(p).toFixed(1);
+            safeSave();
+          }
+        });
+
+        rosterGrid.addEventListener("change", function (ev) {
+          var card = ev.target.closest(".player-card");
+          if (!card) return;
+          var p = getPlayerById(card.getAttribute("data-pid"));
+          if (!p) return;
+          if (ev.target.classList.contains("js-edit-pos")) {
+            p.position = ev.target.value;
+            safeSave();
+            renderAll();
+          }
+        });
+
+        rosterGrid.addEventListener("click", function (ev) {
+          var card = ev.target.closest(".player-card");
+          if (!card) return;
+          var pid = card.getAttribute("data-pid");
+          var p = getPlayerById(pid);
+          if (!p) return;
+
+          if (ev.target.closest(".js-toggle-avail")) {
+            p.available = p.available === false ? true : false;
+            safeSave();
+            renderAll();
+          } else if (ev.target.closest(".js-delete-player")) {
+            state.players = state.players.filter(function (item) { return item.id !== pid; });
+            state.shifts = state.shifts.map(function (s) {
+              return (s || []).filter(function (id) { return id !== pid; });
+            });
+            safeSave();
+            renderAll();
+            showToast("Removed " + p.name + ".");
+          }
+        });
+
+        // Shift Matrix Controls
+        document.getElementById("philosophySelect").addEventListener("change", function () {
+          state.settings.philosophy = this.value;
+          safeSave();
+        });
+
+        document.getElementById("shiftCountInput").addEventListener("change", function () {
+          state.settings.shiftCount = Math.max(2, Math.min(16, parseInt(this.value, 10) || 8));
+          ensureShiftsSize();
+          safeSave();
+          renderAll();
+        });
+
+        document.getElementById("shiftLenInput").addEventListener("change", function () {
+          state.settings.shiftLength = Math.max(1, Math.min(12, parseInt(this.value, 10) || 4));
+          clockSeconds = state.settings.shiftLength * 60;
+          safeSave();
+          renderAll();
+        });
+
+        document.getElementById("btnAutoBalance").addEventListener("click", autoBalanceShifts);
+
+        document.getElementById("btnClearShifts").addEventListener("click", function () {
+          state.shifts = state.shifts.map(function () { return []; });
+          safeSave();
+          renderAll();
+          showToast("All shifts cleared.");
+        });
+
+        document.getElementById("btnViewCards").addEventListener("click", function () {
+          state.settings.matrixView = "cards";
+          safeSave();
+          renderMatrix();
+        });
+
+        document.getElementById("btnViewGrid").addEventListener("click", function () {
+          state.settings.matrixView = "grid";
+          safeSave();
+          renderMatrix();
+        });
+
+        document.getElementById("matrixContent").addEventListener("change", function (ev) {
+          if (ev.target.classList.contains("js-slot-select")) {
+            var sIdx = parseInt(ev.target.getAttribute("data-shift"), 10);
+            var slot = parseInt(ev.target.getAttribute("data-slot"), 10);
+            var pid = ev.target.value;
+            if (!Array.isArray(state.shifts[sIdx])) state.shifts[sIdx] = [];
+            state.shifts[sIdx][slot] = pid || "";
+            safeSave();
+            renderAll();
+          }
+        });
+
+        document.getElementById("matrixContent").addEventListener("click", function (ev) {
+          var btn = ev.target.closest(".js-grid-toggle");
+          if (!btn) return;
+          var sIdx = parseInt(btn.getAttribute("data-shift"), 10);
+          var pid = btn.getAttribute("data-pid");
+          if (!Array.isArray(state.shifts[sIdx])) state.shifts[sIdx] = [];
+          var existing = state.shifts[sIdx].indexOf(pid);
+          if (existing !== -1) {
+            state.shifts[sIdx].splice(existing, 1);
+          } else {
+            if (state.shifts[sIdx].length >= 5) {
+              showToast("Shift " + (sIdx + 1) + " already has 5 players.");
+              return;
+            }
+            state.shifts[sIdx].push(pid);
+          }
+          safeSave();
+          renderAll();
+        });
+
+        // Scoreboard Controls
+        document.getElementById("btnTeamFoulPlus").addEventListener("click", function () {
+          state.scoreboard.teamFouls = (state.scoreboard.teamFouls || 0) + 1;
+          safeSave();
+          renderScoreboard();
+        });
+        document.getElementById("btnTeamFoulMinus").addEventListener("click", function () {
+          state.scoreboard.teamFouls = Math.max(0, (state.scoreboard.teamFouls || 0) - 1);
+          safeSave();
+          renderScoreboard();
+        });
+        document.getElementById("btnOppFoulPlus").addEventListener("click", function () {
+          state.scoreboard.oppFouls = (state.scoreboard.oppFouls || 0) + 1;
+          safeSave();
+          renderScoreboard();
+        });
+        document.getElementById("btnOppFoulMinus").addEventListener("click", function () {
+          state.scoreboard.oppFouls = Math.max(0, (state.scoreboard.oppFouls || 0) - 1);
+          safeSave();
+          renderScoreboard();
+        });
+        document.getElementById("btnResetTimeouts").addEventListener("click", function () {
+          state.scoreboard.timeouts = [false, false, false, false, false];
+          safeSave();
+          renderScoreboard();
+        });
+        document.getElementById("timeoutDots").addEventListener("click", function (ev) {
+          var btn = ev.target.closest(".js-toggle-to");
+          if (!btn) return;
+          var idx = parseInt(btn.getAttribute("data-idx"), 10);
+          state.scoreboard.timeouts[idx] = !state.scoreboard.timeouts[idx];
+          safeSave();
+          renderScoreboard();
+        });
+
+        // Live Clock & Shift Navigation
+        document.getElementById("btnClockToggle").addEventListener("click", function () {
+          if (clockInterval) {
+            clearInterval(clockInterval);
+            clockInterval = null;
+          } else {
+            clockInterval = setInterval(function () {
+              if (clockSeconds > 0) {
+                clockSeconds--;
+                renderClockDisplay();
+              } else {
+                clearInterval(clockInterval);
+                clockInterval = null;
+                renderClockDisplay();
+                showToast("Shift complete — time to sub!");
+              }
+            }, 1000);
+          }
+          renderClockDisplay();
+        });
+
+        document.getElementById("btnClockReset").addEventListener("click", function () {
+          if (clockInterval) {
+            clearInterval(clockInterval);
+            clockInterval = null;
+          }
+          clockSeconds = Math.max(1, parseInt(state.settings.shiftLength, 10) || 4) * 60;
+          renderClockDisplay();
+        });
+
+        document.getElementById("btnPrevShift").addEventListener("click", function () {
+          if (currentShiftIdx > 0) {
+            currentShiftIdx--;
+            clockSeconds = Math.max(1, parseInt(state.settings.shiftLength, 10) || 4) * 60;
+            renderLive();
+          }
+        });
+
+        document.getElementById("btnNextShift").addEventListener("click", function () {
+          if (currentShiftIdx < state.settings.shiftCount - 1) {
+            currentShiftIdx++;
+            clockSeconds = Math.max(1, parseInt(state.settings.shiftLength, 10) || 4) * 60;
+            renderLive();
+          }
+        });
+
+        document.getElementById("btnResetFouls").addEventListener("click", function () {
+          state.players.forEach(function (p) { p.fouls = 0; });
+          state.scoreboard.teamFouls = 0;
+          state.scoreboard.oppFouls = 0;
+          safeSave();
+          renderLive();
+          showToast("All fouls reset.");
+        });
+
+        document.getElementById("tab-live").addEventListener("click", function (ev) {
+          var foulBtn = ev.target.closest(".js-player-foul");
+          if (foulBtn) {
+            var p = getPlayerById(foulBtn.getAttribute("data-pid"));
+            if (p) {
+              p.fouls = (p.fouls || 0) + 1;
+              safeSave();
+              renderLive();
+              if (p.fouls >= 5) showToast(p.name + " has 5 fouls (fouled out).");
+              else if (p.fouls >= 3) showToast(p.name + " has " + p.fouls + " fouls.");
+            }
+            return;
+          }
+
+          var subOutBtn = ev.target.closest(".js-sub-out");
+          if (subOutBtn) {
+            var outId = subOutBtn.getAttribute("data-pid");
+            state.shifts[currentShiftIdx] = (state.shifts[currentShiftIdx] || []).filter(function (id) { return id !== outId; });
+            safeSave();
+            renderAll();
+            return;
+          }
+
+          var subInBtn = ev.target.closest(".js-sub-in");
+          if (subInBtn) {
+            var inId = subInBtn.getAttribute("data-pid");
+            if (!Array.isArray(state.shifts[currentShiftIdx])) state.shifts[currentShiftIdx] = [];
+            if (state.shifts[currentShiftIdx].length >= 5) {
+              showToast("Sub a player out first (5 already on court).");
+              return;
+            }
+            state.shifts[currentShiftIdx].push(inId);
+            safeSave();
+            renderAll();
+          }
+        });
+
+        // Checklist
+        document.getElementById("checklistContainer").addEventListener("change", function (ev) {
+          if (ev.target.classList.contains("js-check-item")) {
+            var cid = ev.target.getAttribute("data-cid");
+            state.checklist.forEach(function (item) {
+              if (item.id === cid) item.done = ev.target.checked;
+            });
+            safeSave();
+            renderChecklist();
+          }
+        });
+
+        document.getElementById("btnResetChecklist").addEventListener("click", function () {
+          state.checklist.forEach(function (item) { item.done = false; });
+          safeSave();
+          renderChecklist();
+        });
+
+        // Print Sheet Controls
+        document.getElementById("btnPrintModeAssess").addEventListener("click", function () {
+          state.settings.printMode = "assessment";
+          safeSave();
+          renderPrintSheet();
+        });
+
+        document.getElementById("btnPrintModeRotation").addEventListener("click", function () {
+          state.settings.printMode = "rotation";
+          safeSave();
+          renderPrintSheet();
+        });
+
+        document.getElementById("printLayoutSelect").addEventListener("change", function () {
+          state.settings.printLayout = this.value;
+          safeSave();
+          renderPrintSheet();
+        });
+
+        document.getElementById("btnPrintNow").addEventListener("click", function () {
+          window.print();
+        });
+
+        try {
+          renderAll();
+          updateInstallUI();
+        } catch (err) {
+          showBootError("Initialization error: " + (err && err.message ? err.message : "unknown"));
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
