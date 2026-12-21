@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0f172a">
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22CourtVision%20Lineup%20%26%20Rotation%20Manager%22%2C%22short_name%22%3A%22CourtVision%22%2C%22description%22%3A%22Basketball%20lineup%2C%20rotation%2C%20and%20sideline%20tracking%20app%20for%20coaches.%22%2C%22start_url%22%3A%22.%2F%22%2C%22scope%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait-primary%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%230f172a%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%25200%2520192%2520192'%253E%253Crect%2520width%3D'192'%2520height%3D'192'%2520rx%3D'40'%2520fill%3D'%2523f97316'%2F%253E%253Ctext%2520x%3D'96'%2520y%3D'124'%2520font-family%3D'Arial%2Csans-serif'%2520font-size%3D'88'%2520font-weight%3D'900'%2520text-anchor%3D'middle'%2520fill%3D'%2523ffffff'%253ECV%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%2C%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%25200%2520512%2520512'%253E%253Crect%2520width%3D'512'%2520height%3D'512'%2520rx%3D'104'%2520fill%3D'%2523f97316'%2F%253E%253Ctext%2520x%3D'256'%2520y%3D'330'%2520font-family%3D'Arial%2Csans-serif'%2520font-size%3D'232'%2520font-weight%3D'900'%2520text-anchor%3D'middle'%2520fill%3D'%2523ffffff'%253ECV%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D">
+  <link rel="manifest" href="./manifest.json">
   <title>CourtVision Lineup &amp; Rotation Manager</title>
   <style>
     :root {
@@ -2912,28 +2912,9 @@
         }
 
         if ("serviceWorker" in navigator) {
-          try {
-            var swCode = [
-              "const CACHE_NAME = 'courtvision-lineups-v1';",
-              "self.addEventListener('install', (e) => { self.skipWaiting(); });",
-              "self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });",
-              "self.addEventListener('fetch', (e) => {",
-              "  if (e.request.method !== 'GET') return;",
-              "  e.respondWith(caches.match(e.request).then((c) => c || fetch(e.request).then((r) => {",
-              "    const copy = r.clone();",
-              "    caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));",
-              "    return r;",
-              "  }).catch(() => c)));",
-              "});"
-            ].join("\n");
-            var swBlob = new Blob([swCode], { type: "application/javascript" });
-            var swUrl = URL.createObjectURL(swBlob);
-            navigator.serviceWorker.register(swUrl).catch(function () {
-              // Ignore service worker registration errors in unsupported contexts
-            });
-          } catch (err) {
-            // Ignore Blob URL restrictions
-          }
+          navigator.serviceWorker.register("./sw.js").catch(function () {
+            // Ignore service worker registration errors in unsupported contexts
+          });
         }
       });
     })();
