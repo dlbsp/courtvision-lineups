@@ -2,7 +2,7 @@
 const CACHE_NAME = "courtvision-lineups-v3";
 const ASSETS = [
   "./",
-  "./courtvision_lineups.html",
+  "./index.html",
   "./manifest.json"
 ];
 
@@ -38,7 +38,7 @@ self.addEventListener("fetch", (event) => {
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
             return response;
           })
-          .catch(() => caches.match("./courtvision_lineups.html"))
+          .catch(() => caches.match("./index.html"))
       );
     })
   );

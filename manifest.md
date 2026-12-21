@@ -2,7 +2,7 @@
   "name": "CourtVision Lineup & Rotation Manager",
   "short_name": "CourtVision",
   "description": "Basketball lineup, rotation, and sideline tracking app for coaches.",
-  "start_url": "./courtvision_lineups.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
