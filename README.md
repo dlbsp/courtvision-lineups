@@ -2,7 +2,7 @@
 
 A lightweight, single-file basketball lineup, rotation, and sideline tracking app built for youth and school coaches. Designed with a dark-mode, mobile-friendly interface that works offline in gyms with no login, backend, or external dependencies.
 
-> **Live App:** `https://dlbsp.github.io/<repo-name>/courtvision_lineups.html` *(update this link with your actual repository URL)*
+> **Live App:** `https://dlbsp.github.io/courtvision-lineups/` *(update this link if your repository name is different)*
 
 ---
 
@@ -49,12 +49,12 @@ A lightweight, single-file basketball lineup, rotation, and sideline tracking ap
 
 * **100% Local:** All roster data, shifts, fouls, checklists, and settings are stored locally in your browser via `localStorage`.
 * **No Account Required:** No server, database, analytics, or external CDNs.
-* **Single File:** Everything runs inside `courtvision_lineups.html`.
+* **Single File:** Everything runs inside `index.html`.
 
 ---
 
 ## Running Locally or on GitHub Pages
 
 1. Download or clone the repository.
-2. Open `courtvision_lineups.html` in any modern browser, or host it directly with **GitHub Pages** (`Settings → Pages → Deploy from branch`).
+2. Open `index.html` in any modern browser, or host it directly with **GitHub Pages** (`Settings → Pages → Deploy from branch`).
 3. On mobile, use **Add to Home Screen** from your browser menu for quick sideline access.
