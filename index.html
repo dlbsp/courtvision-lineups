@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0f172a">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="CV Lineups">
-  <link id="appManifestLink" rel="manifest" href="./manifest.json">
-  <link id="appAppleIconLink" rel="apple-touch-icon" href="">
-  <link id="appFaviconLink" rel="icon" type="image/png" href="">
+  <link id="pwaManifestLink" rel="manifest">
+  <link id="pwaAppleIconLink" rel="apple-touch-icon">
+  <link id="pwaIconLink" rel="icon" type="image/png">
   <title>CourtVision Lineup &amp; Rotation Manager</title>
   <style>
     :root {
@@ -560,6 +561,11 @@
       border-color: var(--border-strong);
     }
 
+    .player-card.editing {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.35), var(--shadow);
+    }
+
     .player-card.player-out {
       opacity: 0.52;
       border-style: dashed;
@@ -570,6 +576,36 @@
       align-items: center;
       gap: 8px;
       flex-wrap: nowrap;
+    }
+
+    .player-view-identity {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .player-jersey-badge {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 900;
+      font-size: 0.86rem;
+      padding: 4px 8px;
+      border-radius: 7px;
+      min-width: 40px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .player-view-name {
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .jersey-input {
@@ -595,6 +631,39 @@
       padding: 4px 8px;
       border-radius: 8px;
       white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .edit-card-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.88rem;
+      flex-shrink: 0;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .edit-card-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .edit-card-btn.done {
+      width: auto;
+      padding: 0 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
     }
 
     .player-meta-row {
@@ -660,6 +729,21 @@
     .skill-label-row span:last-child {
       color: var(--text);
       font-weight: 800;
+    }
+
+    .skill-bar-track {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(51, 65, 85, 0.65);
+    }
+
+    .skill-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #fb923c);
+      border-radius: 999px;
     }
 
     input[type="range"] {
@@ -1365,7 +1449,7 @@
         <div class="toolbar">
           <div>
             <h2 class="section-title">Add Player</h2>
-            <p class="section-sub">Edit names, jersey numbers, positions, attendance, and skills right on each card.</p>
+            <p class="section-sub">Cards are locked while scrolling. Tap the pencil (&#9998;) on any card to edit name, #, position, or skills.</p>
           </div>
           <div class="toolbar-group">
             <button type="button" class="btn btn-sm" id="btnExportJson">Export JSON</button>
@@ -1588,110 +1672,6 @@
   <script>
     (function () {
       "use strict";
-
-      function renderPwaPngIcon(size) {
-        var canvas = document.createElement("canvas");
-        canvas.width = size;
-        canvas.height = size;
-        var ctx = canvas.getContext("2d");
-        if (!ctx) return "";
-
-        // Rounded dark slate background matching app theme
-        var r = size * 0.22;
-        ctx.fillStyle = "#0f172a";
-        ctx.beginPath();
-        ctx.moveTo(r, 0);
-        ctx.lineTo(size - r, 0);
-        ctx.quadraticCurveTo(size, 0, size, r);
-        ctx.lineTo(size, size - r);
-        ctx.quadraticCurveTo(size, size, size - r, size);
-        ctx.lineTo(r, size);
-        ctx.quadraticCurveTo(0, size, 0, size - r);
-        ctx.lineTo(0, r);
-        ctx.quadraticCurveTo(0, 0, r, 0);
-        ctx.closePath();
-        ctx.fill();
-
-        // Orange inner badge with subtle lineup bars (distinct from playmaker icon)
-        var pad = size * 0.12;
-        var inner = size - pad * 2;
-        var ir = size * 0.14;
-        var grad = ctx.createLinearGradient(pad, pad, size - pad, size - pad);
-        grad.addColorStop(0, "#f97316");
-        grad.addColorStop(1, "#ea580c");
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.moveTo(pad + ir, pad);
-        ctx.lineTo(pad + inner - ir, pad);
-        ctx.quadraticCurveTo(pad + inner, pad, pad + inner, pad + ir);
-        ctx.lineTo(pad + inner, pad + inner - ir);
-        ctx.quadraticCurveTo(pad + inner, pad + inner, pad + inner - ir, pad + inner);
-        ctx.lineTo(pad + ir, pad + inner);
-        ctx.quadraticCurveTo(pad, pad + inner, pad, pad + inner - ir);
-        ctx.lineTo(pad, pad + ir);
-        ctx.quadraticCurveTo(pad, pad, pad + ir, pad);
-        ctx.closePath();
-        ctx.fill();
-
-        // Three subtle horizontal rotation lines at the top of the inner badge
-        ctx.fillStyle = "rgba(255, 255, 255, 0.32)";
-        var barH = Math.max(2, size * 0.032);
-        var barY = size * 0.24;
-        var barX = size * 0.26;
-        ctx.fillRect(barX, barY, size * 0.48, barH);
-        ctx.fillRect(barX, barY + barH * 1.9, size * 0.34, barH);
-
-        // Bold "CV" monogram + small "LINEUPS" sub-label
-        ctx.fillStyle = "#ffffff";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.font = "900 " + Math.round(size * 0.36) + "px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
-        ctx.fillText("CV", size / 2, size * 0.57);
-
-        ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
-        ctx.font = "800 " + Math.round(size * 0.095) + "px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
-        ctx.fillText("LINEUPS", size / 2, size * 0.77);
-
-        try {
-          return canvas.toDataURL("image/png");
-        } catch (err) {
-          return "";
-        }
-      }
-
-      function setupPwaSupport() {
-        try {
-          var icon192 = renderPwaPngIcon(192);
-          var icon512 = renderPwaPngIcon(512);
-          var appleLink = document.getElementById("appAppleIconLink");
-          var favLink = document.getElementById("appFaviconLink");
-          var manifestLink = document.getElementById("appManifestLink");
-
-          if (icon192 && appleLink) appleLink.href = icon192;
-          if (icon192 && favLink) favLink.href = icon192;
-
-          if (icon192 && icon512 && manifestLink && typeof Blob === "function" && window.URL && URL.createObjectURL) {
-            var dynamicManifest = {
-              name: "CourtVision Lineup & Rotation Manager",
-              short_name: "CV Lineups",
-              description: "Basketball lineup, rotation, and sideline tracking app for coaches.",
-              start_url: window.location.href,
-              display: "standalone",
-              orientation: "portrait-primary",
-              background_color: "#0f172a",
-              theme_color: "#0f172a",
-              icons: [
-                { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
-                { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
-              ]
-            };
-            var blob = new Blob([JSON.stringify(dynamicManifest)], { type: "application/manifest+json" });
-            manifestLink.href = URL.createObjectURL(blob);
-          }
-        } catch (err) {
-          // Non-fatal fallback to static manifest.json
-        }
-      }
 
       var STORAGE_KEY = "courtvision_lineups_v4";
       var INSTALL_DISMISSED_KEY = "courtvision_install_dismissed";
@@ -2018,21 +1998,34 @@
         var html = "";
         sorted.forEach(function (p) {
           var isAvail = p.available !== false;
+          var isEditing = Boolean(editingPlayerIds[p.id]);
           var avg = getAvgRating(p).toFixed(1);
-          html += '<article class="player-card ' + (isAvail ? "" : "player-out") + '" data-pid="' + escapeHtml(p.id) + '">';
+          html += '<article class="player-card ' + (isAvail ? "" : "player-out") + (isEditing ? " editing" : "") + '" data-pid="' + escapeHtml(p.id) + '">';
           html += '  <div class="player-head">';
-          html += '    <input type="text" class="jersey-input js-edit-num" value="' + escapeHtml(p.number) + '" maxlength="3" aria-label="Jersey number">';
-          html += '    <input type="text" class="name-input js-edit-name" value="' + escapeHtml(p.name) + '" aria-label="Player name">';
-          html += '    <span class="overall-chip">' + avg + '</span>';
+          if (isEditing) {
+            html += '    <input type="text" class="jersey-input js-edit-num" value="' + escapeHtml(p.number) + '" maxlength="3" aria-label="Jersey number">';
+            html += '    <input type="text" class="name-input js-edit-name" value="' + escapeHtml(p.name) + '" aria-label="Player name">';
+            html += '    <span class="overall-chip">' + avg + '</span>';
+            html += '    <button type="button" class="edit-card-btn done js-toggle-edit" title="Done editing">Done</button>';
+          } else {
+            html += '    <div class="player-view-identity">';
+            html += '      <span class="player-jersey-badge">#' + escapeHtml(p.number || "-") + '</span>';
+            html += '      <span class="player-view-name">' + escapeHtml(p.name) + '</span>';
+            html += '    </div>';
+            html += '    <span class="overall-chip">' + avg + '</span>';
+            html += '    <button type="button" class="edit-card-btn js-toggle-edit" title="Edit player" aria-label="Edit player">&#9998;</button>';
+          }
           html += '  </div>';
           html += '  <div class="player-meta-row">';
           html += '    <div style="display:flex;align-items:center;gap:6px;">';
           html += '      <span class="pos-badge pos-' + escapeHtml(p.position) + '">' + escapeHtml(p.position) + '</span>';
-          html += '      <select class="pos-select js-edit-pos" aria-label="Position">';
-          html += '        <option value="PG"' + (p.position === "PG" ? " selected" : "") + '>PG</option>';
-          html += '        <option value="Wing"' + (p.position === "Wing" ? " selected" : "") + '>Wing</option>';
-          html += '        <option value="Post"' + (p.position === "Post" ? " selected" : "") + '>Post</option>';
-          html += '      </select>';
+          if (isEditing) {
+            html += '      <select class="pos-select js-edit-pos" aria-label="Position">';
+            html += '        <option value="PG"' + (p.position === "PG" ? " selected" : "") + '>PG</option>';
+            html += '        <option value="Wing"' + (p.position === "Wing" ? " selected" : "") + '>Wing</option>';
+            html += '        <option value="Post"' + (p.position === "Post" ? " selected" : "") + '>Post</option>';
+            html += '      </select>';
+          }
           html += '    </div>';
           html += '    <button type="button" class="avail-toggle-btn js-toggle-avail ' + (isAvail ? "active" : "out") + '">';
           html += (isAvail ? "Active" : "Out");
@@ -2041,15 +2034,24 @@
           html += '  <div class="skills-list">';
           SKILLS.forEach(function (sk) {
             var val = clampRating(p.skills && p.skills[sk.key]);
+            var pct = Math.round((val / 5) * 100);
             html += '    <div class="skill-row">';
             html += '      <div class="skill-label-row"><span>' + escapeHtml(sk.label) + '</span><span class="js-skill-val">' + val + '</span></div>';
-            html += '      <input type="range" min="1" max="5" step="1" class="js-edit-skill" data-skill="' + escapeHtml(sk.key) + '" value="' + val + '">';
+            if (isEditing) {
+              html += '      <input type="range" min="1" max="5" step="1" class="js-edit-skill" data-skill="' + escapeHtml(sk.key) + '" value="' + val + '">';
+            } else {
+              html += '      <div class="skill-bar-track" aria-hidden="true"><div class="skill-bar-fill" style="width:' + pct + '%;"></div></div>';
+            }
             html += '    </div>';
           });
           html += '  </div>';
           html += '  <div class="player-footer">';
           html += '    <span>Fouls: <strong>' + (Number(p.fouls) || 0) + '</strong></span>';
-          html += '    <button type="button" class="btn btn-danger btn-sm js-delete-player">Remove</button>';
+          if (isEditing) {
+            html += '    <button type="button" class="btn btn-danger btn-sm js-delete-player">Remove</button>';
+          } else {
+            html += '    <span class="section-sub" style="font-size:0.7rem;">Tap &#9998; to edit</span>';
+          }
           html += '  </div>';
           html += '</article>';
         });
@@ -2471,6 +2473,7 @@
       }
 
       var state = safeLoad();
+      var editingPlayerIds = {};
       var currentShiftIdx = 0;
       var clockSeconds = Math.max(1, parseInt(state.settings.shiftLength, 10) || 4) * 60;
       var clockInterval = null;
@@ -2539,9 +2542,98 @@
         }
       }
 
-      document.addEventListener("DOMContentLoaded", function () {
-        setupPwaSupport();
+      function renderPwaPngIcon(size) {
+        var c = document.createElement("canvas");
+        c.width = size;
+        c.height = size;
+        var g = c.getContext("2d");
+        if (!g) return "";
+        var s = size / 512;
 
+        g.fillStyle = "#0f172a";
+        g.fillRect(0, 0, size, size);
+
+        g.fillStyle = "#f97316";
+        g.beginPath();
+        if (typeof g.roundRect === "function") {
+          g.roundRect(36 * s, 36 * s, 440 * s, 440 * s, 88 * s);
+        } else {
+          g.rect(36 * s, 36 * s, 440 * s, 440 * s);
+        }
+        g.fill();
+
+        // Subtle lineup / rotation bars at top
+        g.fillStyle = "rgba(255,255,255,0.22)";
+        g.fillRect(108 * s, 98 * s, 296 * s, 14 * s);
+        g.fillRect(108 * s, 128 * s, 210 * s, 14 * s);
+
+        g.fillStyle = "#ffffff";
+        g.font = "900 " + Math.round(176 * s) + "px Arial, sans-serif";
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillText("CV", 256 * s, 276 * s);
+
+        g.fillStyle = "rgba(15,23,42,0.85)";
+        g.fillRect(112 * s, 376 * s, 288 * s, 48 * s);
+        g.fillStyle = "#ffffff";
+        g.font = "800 " + Math.round(28 * s) + "px Arial, sans-serif";
+        g.fillText("LINEUPS", 256 * s, 401 * s);
+
+        return c.toDataURL("image/png");
+      }
+
+      function setupPwaSupport() {
+        try {
+          var icon192 = renderPwaPngIcon(192);
+          var icon512 = renderPwaPngIcon(512);
+          var iconLink = document.getElementById("pwaIconLink");
+          var appleIconLink = document.getElementById("pwaAppleIconLink");
+          if (iconLink && icon192) iconLink.href = icon192;
+          if (appleIconLink && icon192) appleIconLink.href = icon192;
+
+          if (icon192 && icon512 && typeof Blob !== "undefined" && typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
+            var manifestObj = {
+              name: "CourtVision Lineup & Rotation Manager",
+              short_name: "CV Lineups",
+              description: "Basketball lineup, rotation, and sideline tracking app for coaches.",
+              start_url: ".",
+              display: "standalone",
+              orientation: "portrait",
+              background_color: "#0f172a",
+              theme_color: "#0f172a",
+              icons: [
+                { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+                { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+              ]
+            };
+            var manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+            var manifestLink = document.getElementById("pwaManifestLink");
+            if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+          }
+        } catch (err) {
+          // Ignore Blob manifest restrictions
+        }
+
+        try {
+          if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+            var swCode = [
+              "const CACHE_NAME = 'courtvision-lineups-inline-v1';",
+              "self.addEventListener('install', () => { self.skipWaiting(); });",
+              "self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });",
+              "self.addEventListener('fetch', (e) => {",
+              "  if (e.request.method !== 'GET') return;",
+              "  e.respondWith(fetch(e.request).then((r) => { const c = r.clone(); caches.open(CACHE_NAME).then((cache) => cache.put(e.request, c)).catch(() => {}); return r; }).catch(() => caches.match(e.request)));",
+              "});"
+            ].join("\n");
+            var swBlob = new Blob([swCode], { type: "application/javascript" });
+            navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function () {});
+          }
+        } catch (err) {
+          // Ignore service worker restrictions
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("btnDismissBootError").addEventListener("click", function () {
           document.getElementById("bootErrorBar").classList.remove("show");
         });
@@ -2623,6 +2715,7 @@
             clockInterval = null;
           }
           state = createDefaultState();
+          editingPlayerIds = {};
           safeSave();
           currentShiftIdx = 0;
           clockSeconds = Math.max(1, parseInt(state.settings.shiftLength, 10) || 4) * 60;
@@ -2702,6 +2795,7 @@
                 return;
               }
               state = imported;
+              editingPlayerIds = {};
               safeSave();
               state = safeLoad();
               clockSeconds = Math.max(1, parseInt(state.settings.shiftLength, 10) || 4) * 60;
@@ -2759,11 +2853,20 @@
           var p = getPlayerById(pid);
           if (!p) return;
 
-          if (ev.target.closest(".js-toggle-avail")) {
+          if (ev.target.closest(".js-toggle-edit")) {
+            if (editingPlayerIds[pid]) {
+              delete editingPlayerIds[pid];
+              renderAll();
+            } else {
+              editingPlayerIds[pid] = true;
+              renderRoster();
+            }
+          } else if (ev.target.closest(".js-toggle-avail")) {
             p.available = p.available === false ? true : false;
             safeSave();
             renderAll();
           } else if (ev.target.closest(".js-delete-player")) {
+            delete editingPlayerIds[pid];
             state.players = state.players.filter(function (item) { return item.id !== pid; });
             state.shifts = state.shifts.map(function (s) {
               return (s || []).filter(function (id) { return id !== pid; });
@@ -3022,11 +3125,7 @@
           showBootError("Initialization error: " + (err && err.message ? err.message : "unknown"));
         }
 
-        if ("serviceWorker" in navigator) {
-          navigator.serviceWorker.register("./sw.js").catch(function () {
-            // Ignore service worker registration errors in unsupported contexts
-          });
-        }
+        setupPwaSupport();
       });
     })();
   </script>
